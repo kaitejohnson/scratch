@@ -17,9 +17,9 @@ Calculate maternal BMI (with conversion factor due to measurement in lb and in)
 data$Maternal.BMI <- 703*data$Maternal.Pregnancy.Weight/(data$Maternal.Height^2)
 ```
 
-We want to create a discrete variable from the continuous BMI, so that we can estimate the effect of being in a particular BMI category (underweight, normal, overweight, obese) on baby birthweight.
+We want to create a discrete (categorical) variable from the continuous BMI, so that we can estimate the effect of being in a particular BMI category (underweight, normal, overweight, obese) on baby birthweight.
 
-In this case, the WHO categorises BMI thresholds. Those with a BMI below 18.5 are considered overweight, between 18.5 and 25 are normal, between 25 and 30 are overweight, and greater than 30 are considered obese. These correspond to are $C_i$ of 1 through 4.
+In this case, the WHO categorises BMI thresholds. Those with a BMI below 18.5 are considered overweight, between 18.5 and 25 are normal, between 25 and 30 are overweight, and greater than 30 are considered obese. These correspond to $C_i$ of 1 through 4 from the lecture slides.
 
 ```{r}
 # Categorise the BMI values
@@ -46,15 +46,15 @@ ggplot(data) +
 
 # Example 0: Relate birthweight to maternal BMI (categorical)
 
-We define a linear regression model relating Y (birthweight) to the three dummy variables (S1, S2, and S2) as follows: 
+We define a linear regression model relating Y (birthweight) to the three dummy variables (S1, S2, and S2) as follows:
 
-$$Y_i = \beta_0 + \beta_1S_{1,i} + \beta_2S_{2,i} + \beta_3S_{3,i} + \epsilon $$ 
+$$Y_i = \beta_0 + \beta_1S_{1,i} + \beta_2S_{2,i} + \beta_3S_{3,i} + \epsilon $$
 
 Where we $S_{1,i}$ is an indicator variable with a value of 0 if the ith individual is not underweight and a value of 1 if the ith individual is underweight. $S_{2,i}$ is an indicator variable with a value of 0 if the ith individual is not overweight and a variable of 1 if the ith individual is overweight. $S_{3,i}$ is an indicator variable with a value of 0 if the ith individual is not obese and a variable of 1 if the ith individual is obese.
 
-The "normal" BMI category is our "reference" or baseline category -- so we can interpret the coeffecients $\beta$ as the expected change in baby birth weight as a result of being in each of the three other BMI categories. We could also change the reference category and this shifts the interpretation of the coefficients. We use the `ref` argument in the call to the model to assign the reference variable, and the `lm` takes care of defining dummy variables from our categorical variable `Maternal.BMIcat`.
+The "normal" BMI category is our "reference" or baseline category -- so we can interpret the coeffecients $\beta$ as the expected change in baby birth weight as a result of being in each of the three other BMI categories. We could also change the reference category and this shifts the interpretation of the coefficients. The `lm` takes care of defining dummy variables from our categorical variable `Maternal.BMIcat`.
 
-If we didn't assign the reference category, R would by default use alphabetical order (so "normal" would be the reference) but it is generally better practice to be explicit. 
+If we didn't assign the reference category, R would by default use alphabetical order (so "normal" would be the reference) but it is generally better practice to be explicit.
 
 ```{r}
 # Set reference to normal when creating factors 
@@ -63,13 +63,13 @@ model0<-lm(Birth.Weight~Maternal.BMIcat, data=data)
 summary(model0)
 ```
 
-How do we interpret the intercept? 
+How do we interpret the intercept?
 
-$\beta_0$ is the estimated birth weight for a baby whose mother has a normal BMI. If we were to change the reference category to underweight, the intercept would be the estimated birth weight for a baby whose mother is underweight, or whatever BMI category we set as the reference category.
+$\beta_0$ is the estimated birth weight for a baby whose mother has a normal BMI. If we were to change the reference category to underweight, as in the lecture notes, the intercept would be the estimated birth weight for a baby whose mother is underweight, or whatever BMI category we set as the reference category.
 
 Overall, we see a pattern of higher maternal BMI associated with higher birth weights, particularly for the group with obese mothers.
 
-Obtain confidence intervals around each of the coefficients. You can see that the CIs, cross 0 for all BMI categories, meaning that zero is a plasuble value for that coefficient, so we cannot rule out the possibility that there is no difference in mean birthweight between that BMI category and the reference group. 
+Obtain confidence intervals around each of the coefficients. You can see that the CIs, cross 0 for all BMI categories, meaning that zero is a plasuble value for that coefficient, so we cannot rule out the possibility that there is no difference in mean birthweight between that BMI category and the reference group.
 
 ```{r}
 confint(model0, level=0.95)
@@ -85,7 +85,8 @@ $$H0: \beta1 = 0, \beta2 = 0, \beta3 = 0$$ $$H1: \mathrm{at least one of} \beta1
 
 Remove the maternal BMI category (this is a constant only model, the null hypothesis).
 
-We fit a null model containing only an intercept -- represents where BMI has no effect and the best prediction for every baby is simply the overall mean birthweight. 
+We fit a null model containing only an intercept -- represents where BMI has no effect and the best prediction for every baby is simply the overall mean birthweight.
+
 ```{r}
 model_null<-lm(Birth.Weight~1, data=data)
 summary(model_null)
@@ -93,16 +94,17 @@ summary(model_null)
 
 ## F-test to assess whether BMI associated with baby-birth weight
 
-Use an F-test to test the null hypothesis, using `anova` to compare how much variation the BMI model explains beyond this baseline. 
+Use an F-test to test the null hypothesis, using `anova` to compare how much variation the BMI model explains beyond this baseline.
+
 ```{r}
 anova(model_null, model0)
 ```
 
-Here, an F-value of 2.4 means the regression model explains 2.4 times more variation per degree of freedom than is left unexplained, suggesting some association. A p-value of 0.065 provides weak evidence against the null hypothesis-- we cannot rule out no assocation between maternal BMI category and birthweight at the conventional 5% significance level.  
+Here, an F-value of 2.4 means the regression model explains 2.4 times more variation per degree of freedom than is left unexplained, suggesting some association. A p-value of 0.065 provides weak evidence against the null hypothesis-- we cannot rule out no assocation between maternal BMI category and birthweight at the conventional 5% significance level.
 
 ------------------------------------------------------------------------
 
-# Example 1: Including multiple co-variates
+# Example 1: Including multiple covariates
 
 What if we are interested in the association between both gestational days (length of pregnancy) and maternal weight on baby birth weight?
 
@@ -135,7 +137,7 @@ data$Gestational.Days.Centered<-data$Gestational.Days-mean(data$Gestational.Days
 data$Maternal.Pregnancy.Weight.Centered<-data$Maternal.Pregnancy.Weight-mean(data$Maternal.Pregnancy.Weight)
 ```
 
-Redefine Model 4 using the centered variables 
+Redefine Model 4 using the centered variables
 
 $$ Y_i = \beta_0 + \beta_1(X_{1i} - \bar{X_1}) + \beta_2(X_{2i} - \bar{X_2}) + \epsilon_i $$
 
@@ -175,7 +177,8 @@ $$ Y_i = \beta_0 + \beta_1X_{1i} + \beta_2X_{1i}^2 + \epsilon_i $$
 model3<-lm(Birth.Weight~Gestational.Days+I(Gestational.Days**2), data=data)
 summary(model3)
 ```
-Note, need to wrap `Gestational.Days**2` in `I`so R evaluates it as a plan airthmetic expression. 
+
+Note, need to wrap `Gestational.Days**2` in `I`so R evaluates it as a plan airthmetic expression.
 
 Coefficient on quadratic term is very small, p value is 0.241 on that coefficient suggesting no evidence against the null hypothesis.
 
@@ -245,13 +248,11 @@ Two straight lines with a common slope for smokers and non-smokers.
 
 Now lets fit a model with the interaction term:
 
-$$ Y_i = \beta_0 + \beta_1X_{1i} + \beta_2X_{2i} +  \beta_3X_{1i} \times X_{2i} + \epsilon_i $$
-Write the interaction term directly into our model: 
+$$ Y_i = \beta_0 + \beta_1X_{1i} + \beta_2X_{2i} +  \beta_3X_{1i} \times X_{2i} + \epsilon_i $$ Write the interaction term directly into our model:
 
 ```{r}
-int_model4<-lm(data$Birth.Weight~data$Maternal.Pregnancy.Weight+
-                 data$Maternal.Smoker+
-                 data$Maternal.Smoker*data$Maternal.Pregnancy.Weight)
+int_model4<-lm(data$Birth.Weight~ data$Maternal.Pregnancy.Weight+
+                 data$Maternal.Smoker+data$Maternal.Smoker*data$Maternal.Pregnancy.Weight)
 summary(int_model4)
 ```
 
