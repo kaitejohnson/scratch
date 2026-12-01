@@ -96,7 +96,7 @@ plot(multi_model, which = 1)
 plot(multi_model, which = 2)
 ```
 
-#Cook's distance
+# Cook's distance
 
 ```{r}
 plot(multi_model, which=4)
@@ -105,7 +105,7 @@ plot(multi_model, which=4)
 # Example 3: Quadratic terms
 
 ```{r}
-quad_model <- lm(Birth.Weight ~ Gestational.Days +  Gestational.Days^2, data = data)
+quad_model <- lm(Birth.Weight ~ Gestational.Days +  I(Gestational.Days^2), data = data)
 summary(quad_model)
 ```
 
@@ -135,6 +135,9 @@ No interaction model:
 no_int_model <- lm(Birth.Weight ~ Gestational.Days + factor(Maternal.Smoker),
                    data = data)
 summary(no_int_model)
+```
+```{r}
+anova(no_int_model, int_model2)
 ```
 
 # Appendix: ANOVA and R-squared
