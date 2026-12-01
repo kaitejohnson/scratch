@@ -120,6 +120,8 @@ FEVdata <- FEVdata |>
   )
 model2 <- lm(fev ~  smoke_code + age_centered, data = FEVdata)
 summary(model2)
+new_person <- data.frame(smoke_code = 1, age_centered = 8 - 10)
+pred<-predict(model2, newdata=FEVdata)
 ```
 
 iii. $\beta_0 = 2.46$ is the average FEV of a 10 year old non-smoker.
